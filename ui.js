@@ -54,6 +54,16 @@ function decodePlan(x){
   let selected = stamp(new Date()), items = [], ideas = false;
   let editing, isIdea, who, busy = false;
 
+  let work=false
+  const isClient=x=>x.id?.startsWith('client_')
+  const isWork=x=>x.shift||isClient(x)
+  for(const [id,fallback] of [['shiftColor','#db7400'],['clientColor','#008873']]){
+    const input=$('#'+id)
+    input.value=localStorage.getItem('pv1:'+id)||fallback
+    input.oninput=()=>document.documentElement.style.setProperty('--'+id,input.value)
+    input.onchange=()=>localStorage.setItem('pv1:'+id,input.value)
+    input.oninput()
+  }
   function select(key) {
     if (key >= '1900-01-01' && key <= '9999-12-31') selected = key;
     render();
@@ -87,8 +97,10 @@ function decodePlan(x){
       const shift=schedule(items,key)
       if(shift)button.dataset.kind=shift.kind
       const todayList=agenda(items,key)
-      const marks=people.filter(p=>todayList.some(x=>!x.shift&&x.who===p))
-      button.setAttribute('aria-label',[pretty(current,{day:'numeric', month:'long',weekday:'long'}), ...marks.map(p=>names[p])].join(', '));
+      const marks=work?[]:people.filter(p=>todayList.some(x=>!isWork(x)&&x.who===p))
+      if(todayList.some(isClient))marks.push('clientColor')
+      if(shift&&shift.kind!==3)button.classList.add('onShift')
+      button.setAttribute('aria-label',[pretty(current,{day:'numeric', month:'long',weekday:'long'}), ...marks.map(p=>names[p]||"Запись Инны")].join(', '));
       button.setAttribute('aria-pressed',String(key===selected));
       if(key===today) button.setAttribute('aria-current','date');
       button.innerHTML = '<span class="num">'+current.getDate()+'</span><span class="dots">'+ marks.map(p=>'<i class="'+p+'"></i>').join('')+'</span>';
@@ -114,7 +126,7 @@ function decodePlan(x){
     }
     for (const item of list) {
       const b = document.createElement('button');
-      b.className = 'event '+item.who;
+      b.className = 'event '+item.who+(item.shift?' shiftColor':isClient(item)?' clientColor':'');
       b.innerHTML = '<span class="time"><span></span><small></small></span><span class="description"><strong></strong><small></small></span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
       b.querySelector('.time span').textContent = ideas ? '☆' : item.start;
       b.querySelector('.time small').textContent = ideas ? '' : item.end;
@@ -155,18 +167,25 @@ function decodePlan(x){
     $('.calendar').hidden = $('.agenda').hidden = ideas;
     $('.ideas').hidden = !ideas;
     document.querySelectorAll('.tabs button').forEach((b,n) => {
-      const active = ideas===Boolean(n);
+      if(n===3)return; const active=n===(ideas?2:work?1:0);
       b.classList.toggle('active',active);
       b.setAttribute('aria-pressed',String(active));
     });
-    $('.tools').hidden=ideas;
+    $('.tools').hidden=ideas||work;
+    $('#workPanel').hidden=!work
+    $('.legend').hidden=work
+    $('.add span').textContent=work?'Клиентка':'Добавить'
     if (ideas) return events(items.filter(e=>!e.day));
     calendar();
     const list=agenda(items,selected),shift=schedule(items,selected)
     $('#phase').hidden=!shift
     if(shift)$('#phase').textContent='Александр · '+shift.label+' ›'
-    events(list);
-    free(list);
+    events(work?list.filter(isWork):list);
+    if(work){
+      $('.free').hidden=true
+      const empty=$('.agenda .empty')
+      if(empty){empty.textContent='Рабочих записей нет. Добавить клиентку?';empty.onclick=()=>$('#client').click()}
+    }else free(list);
   }
 
   function fields() {
@@ -272,7 +291,7 @@ function decodePlan(x){
     $('#rota .delete').hidden=!cfg
     rota.showModal()
   }
-  $('#shifts').onclick=$('#phase').onclick=showShift
+  $('#quickShift').onclick=$('#shifts').onclick=$('#phase').onclick=showShift
   $('#addDay').onclick=()=>{if(cycle.children.length<16)addDay([3,0,0]);else $('#shiftError').textContent='Максимум 16 дней в цикле'}
   $('#shiftForm').onsubmit=async e=>{
     e.preventDefault()
@@ -291,7 +310,7 @@ function decodePlan(x){
     try{await plans.remove('shift4');rota.close()}catch{$('#shiftError').textContent='Нет связи'}
   }
   for(const d of [rota,$('#guide')])d.querySelector('.icon').onclick=()=>d.close()
-  $('#client').onclick=()=>openEditor(null,'10:00','11:00',true)
+  $('#quickClient').onclick=$('#client').onclick=()=>openEditor(null,'10:00','11:00',true)
   $('#lengths').onclick=e=>{
     if(!e.target.dataset.min)return
     const end=minutes($('#start').value)+Number(e.target.dataset.min)
@@ -301,7 +320,7 @@ function decodePlan(x){
   let code=''
   $('#widget').onclick=()=>{
     $('#guide').showModal()
-    if(!code)fetch('widget.js').then(r=>r.ok?r.text():'').then(s=>code=s).catch(()=>{})
+    if(!code)fetch('widget.js?v=work3').then(r=>r.ok?r.text():'').then(s=>code=s).catch(()=>{})
   }
   async function copy(b,s){
     if(!s)return alert('Откройте опубликованную версию и проверьте соединение')
@@ -319,8 +338,8 @@ function decodePlan(x){
   $('#prev').onclick = () => move(-1);
   $('#next').onclick = () => move(1);
   $('.today').onclick = () => select(stamp(new Date()));
-  $('.add').onclick = () => openEditor();
-  document.querySelectorAll('.tabs button').forEach((b,n) => b.onclick = () => { ideas=Boolean(n); render(); });
+  $('.add').onclick = () => work?$('#client').click():openEditor();
+  document.querySelectorAll('.tabs button:not(#widget)').forEach((b,n) => b.onclick = () => { ideas=n===2;work=n===1;render(); });
   document.querySelectorAll('.people button').forEach((b,n) => b.onclick = () => { who=people[n]; fields(); });
   $('.toggle').onclick = () => { isIdea=!isIdea; fields(); };
   $('.dialog-head button').onclick = () => editor.close();

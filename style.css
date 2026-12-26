@@ -124,3 +124,32 @@ dialog p {font-size:15px;line-height:1.5;overflow-wrap:anywhere}
 .cycleRow button{font-size:22px;color:var(--muted)}
 .cycleLabels{font-size:12px;color:var(--muted)}
 #addDay{color:var(--accent);height:44px}
+.tabs button{height:42px;font-size:clamp(12px,3.55vw,15px)}
+.tabs button:first-child{flex:1.28}
+.shiftColor{--job:var(--shiftColor)}
+.clientColor{--job:var(--clientColor)}
+.event.shiftColor,.event.clientColor,.dots i.clientColor{--dot:var(--job)}
+.dots i.clientColor{background:var(--job);border-radius:2px}
+.selected i.clientColor{outline:1px solid white}
+.day.onShift:not(.selected):before{background:color-mix(in srgb,var(--shiftColor) 16%,white)}
+.day.onShift .dots:before{color:var(--shiftColor);font-weight:850}
+.day.onShift.selected:before{box-shadow:inset 0 -4px var(--shiftColor)}
+.workLegend,.jobRow,.jobRow label,.jobRow button,.tools button,.workLegend span{display:flex;align-items:center}
+.workLegend{justify-content:center;gap:22px;padding-bottom:12px;color:var(--muted);font-size:13px}
+.tools button,.workLegend span{justify-content:center;gap:7px}
+.tools button:before,.workLegend span:before,.jobRow button:before{content:'';background:var(--job);width:10px;height:10px;border-radius:3px;box-shadow:0 0 0 1px #17173512}
+#workPanel{padding:16px;background:white;border-radius:22px;margin-bottom:12px;box-shadow:var(--shadow)}
+#workPanel h2{font-size:19px;margin:0 0 9px}
+.jobRow{border-top:1px solid var(--edge);gap:4px}
+.jobRow button{flex:1;gap:8px;min-height:56px;font-size:15px;text-align:left}
+.jobRow button span{font-size:22px;color:var(--muted);margin-left:auto}
+.jobRow label{gap:4px;color:var(--muted);font-size:12px;padding-left:8px}
+.jobRow input{width:38px;height:38px;border:0;border-radius:10px;background:var(--page);padding:3px;margin:0;cursor:pointer;appearance:auto;-webkit-appearance:auto}
+#workPanel p{color:var(--muted);font-size:13px;margin:5px 0 0}
+.event.shiftColor,.event.clientColor{background:color-mix(in srgb,var(--job) 7%,white)}
+@media(max-width:360px){.jobRow button{font-size:13px}.jobRow label{font-size:0}.dots{gap:1px}}
+.day[data-kind]{height:clamp(48px,12.5vw,57px)}
+.day[data-kind] .dots{margin-top:2px}
+.day.onShift[data-kind="2"]:not(.selected):before{background:color-mix(in srgb,var(--shiftColor) 6%,white)}
+.day.onShift:not(.selected) .dots:before{color:color-mix(in srgb,var(--shiftColor) 70%,#18162f)}
+.day.selected .dots{transform:translateY(-2px)}

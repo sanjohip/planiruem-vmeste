@@ -9,9 +9,9 @@
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="store.js"></script>
-  <script defer src="ui.js"></script>
+  <link rel="stylesheet" href="style.css?v=work3">
+  <script defer src="store.js?v=work3"></script>
+  <script defer src="ui.js?v=work3"></script>
 </head>
 <body>
 <main>
@@ -24,11 +24,17 @@
   </header>
   <nav class="tabs" aria-label="Разделы">
     <button class="active" aria-pressed="true">Календарь</button>
+    <button id="workTab" aria-pressed="false">Работа</button>
     <button aria-pressed="false">Идеи</button>
-  </nav><div class="tools">
-<button id="shifts">Смены</button><button id="client">+ Клиентка</button><button id="widget">Виджет</button>
-</div>
-
+    <button id="widget">Виджет</button>
+  </nav>
+  <section id="workPanel" hidden>
+    <h2>Рабочий график</h2>
+    <div class="jobRow shiftColor"><button id="shifts">Смены Александра <span>›</span></button><label>Цвет<input type="color" id="shiftColor" aria-label="Цвет смен Александра"></label></div>
+    <div class="jobRow clientColor"><button id="client">+ Запись Инны <span>›</span></button><label>Цвет<input type="color" id="clientColor" aria-label="Цвет записей Инны"></label></div>
+    <p>Здесь видна только работа. Все планы — в календаре.</p>
+  </section>
+  <div class="tools"><button id="quickShift" class="shiftColor">Смены</button><button id="quickClient" class="clientColor">+ Клиентка</button></div>
   <section class="calendar">
     <div class="month">
       <h1></h1>
@@ -38,7 +44,7 @@
     </div>
     <div class="weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
     <div class="grid"></div>
-    <div class="legend"><span><i class="a"></i>Александр</span><span><i class="i"></i>Инна</span><span><i class="both"></i>Вместе</span></div>
+    <div class="legend"><span><i class="a"></i>Александр</span><span><i class="i"></i>Инна</span><span><i class="both"></i>Вместе</span></div><div class="workLegend"><span class="shiftColor">Смены</span><span class="clientColor">Клиентки</span></div>
   </section>
   <section class="agenda">
     <h2></h2><button id="phase" hidden></button>
