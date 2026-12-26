@@ -105,3 +105,22 @@ dialog p {font-size:15px;line-height:1.5;overflow-wrap:anywhere}
   .add{padding-inline:14px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+.tools{display:flex;gap:6px;margin:12px 0}
+.tools button{flex:1;background:white;color:var(--accent);border-radius:14px;min-height:44px;font-size:14px;box-shadow:var(--shadow)}
+.tools #client{flex:1.35;color:#a52c60}
+.day[data-kind] .dots:before{content:attr(data-mark);font-size:10px;font-weight:700;line-height:10px;color:#3768b0}
+.day[data-kind="1"] .dots:before{color:#6041be}
+.day[data-kind="2"] .dots:before,.day[data-kind="3"] .dots:before{color:#68728f}
+.day.selected[data-kind] .dots:before{color:white}
+#phase{font-size:14px;margin:8px 0;color:var(--accent);text-align:left}
+#guide p,#rota p,#privacy{margin-top:12px;font-size:14px;color:var(--muted)}
+#shiftError{color:#bd3051!important}
+#lengths{display:flex;gap:5px;margin-top:10px}
+#lengths button{background:#fcebf4;border-radius:12px;color:#932558;min-height:40px;flex:1;font-size:13px}
+#guide .icon,#rota .icon{font-size:23px}
+.cycleRow,.cycleLabels{display:grid;grid-template-columns:1.55fr 1.15fr .75fr 30px;gap:4px;align-items:center;margin-top:8px}
+.cycleRow input,.cycleRow select{width:100%;margin:0;padding:4px 2px;font-size:16px;background:var(--page);border:1px solid var(--edge);border-radius:8px;height:44px}
+.cycleRow input:disabled{opacity:.25}
+.cycleRow button{font-size:22px;color:var(--muted)}
+.cycleLabels{font-size:12px;color:var(--muted)}
+#addDay{color:var(--accent);height:44px}
